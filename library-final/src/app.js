@@ -1,0 +1,38 @@
+// Thư viện câu lạc bộ đọc sách. Chạy: node src/app.js <lệnh> [tham số]
+// Hợp đồng các lệnh (kết quả in ra, câu lỗi, mã thoát): docs/contract.md.
+const { listBooks, borrowBook, returnLoan, listOverdue, searchBooks } = require('./library');
+
+const USAGE = [
+  'Cách dùng:',
+  '  node src/app.js books                           danh sách sách và số bản còn',
+  '  node src/app.js borrow <mã sách> <mã bạn đọc>   tạo phiếu mượn, hạn trả sau 14 ngày',
+  '  node src/app.js return <mã phiếu>               trả sách',
+  '  node src/app.js overdue                         phiếu quá hạn chưa trả',
+  '  node src/app.js search <từ khóa>               tìm sách theo từ khóa',
+];
+
+const COMMANDS = {
+  books: () => listBooks(),
+  borrow: args => borrowBook(args[0], args[1]),
+  return: args => returnLoan(args[0]),
+  overdue: () => listOverdue(),
+  search: args => searchBooks(args.join(' ')),
+};
+
+// Chạy một lệnh. params: mảng chữ sau "node src/app.js", ví dụ ['borrow', 'S03', 'BD05'].
+// Trả { code: mã thoát, lines: các dòng in ra màn hình (console.log), errors: các dòng báo lỗi (console.error) }.
+function run(params) {
+  const [command, ...args] = params || [];
+  const handler = command ? COMMANDS[command] : null;
+  if (!handler) return { code: 1, errors: USAGE };
+  return handler(args);
+}
+
+if (require.main === module) {
+  const result = run(process.argv.slice(2));
+  if (result.lines) console.log(result.lines.join('\n'));
+  if (result.errors) console.error(result.errors.join('\n'));
+  process.exitCode = result.code;
+}
+
+module.exports = { run, USAGE };
